@@ -193,6 +193,7 @@ MongoMemoryReplSet.create({
 
       process.env.STRIPE_WEBHOOK_SECRET = randomBytes(32).toString("hex");
       await c.call("stripe/webhook", {}, 400);
+      await require("./billing.test.cjs")(v);
       const { SignJWT, generateKeyPair, exportJWK } = require("jose");
       const { verify } = require("./dist/utils/verify");
       const pair = await generateKeyPair("EdDSA");

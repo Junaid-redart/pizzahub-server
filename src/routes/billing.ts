@@ -7,6 +7,7 @@ import { fail } from "../middleware/errorHandler";
 import { premium } from "./account";
 export const billing = Router();
 export const price = process.env.STRIPE_PRICE_ID;
+let sdk: Stripe | undefined;
 export function stripe() {
   const key = process.env.STRIPE_SECRET_KEY;
   if (
@@ -15,7 +16,7 @@ export function stripe() {
     !price
   )
     fail(503, "Configure Stripe test keys and recurring price");
-  return new Stripe(key);
+  return (sdk ??= new Stripe(key));
 }
 billing.post("/checkout", requireVendor, async (_, res) => {
   const u = res.locals.user,
