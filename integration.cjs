@@ -5,6 +5,8 @@ process.env.BETTER_AUTH_SECRET=require('node:crypto').randomBytes(48).toString('
 const assert=require('node:assert/strict')
 process.env.NODE_ENV='test'
 process.env.CLIENT_ORIGIN='http://localhost:3000'
+process.env.STRIPE_PRICE_ID=randomBytesForTest()
+function randomBytesForTest(){return require("node:crypto").randomBytes(8).toString("hex")}
 const {app}=require('./dist/index')
 const {db,client,indexes,users,items}=require('./dist/services/database')
 const {randomBytes}=require('node:crypto')
@@ -63,6 +65,30 @@ async function run(){
  await c.call(path,{status:'cancelled'},409,'PATCH')
  assert.equal((await c.call(path)).history.length,2)
  }
+ await c.call('checkout',{},403)
+ await a.call('transactions')
+ await v.call('transactions',null,403)
+ await a.call('transactions',{},404,'PATCH')
+ await c.call('users',null,403)
+ assert.equal((await a.call('stats')).Users,3)
+ assert.equal((await v.call('stats')).Active,3)
+ assert.equal((await c.call('stats')).Orders,3)
+ await v.call('items/'+created[0],{available:false},200,'PATCH')
+ await a.call('review/'+created[3],{status:'approved'},200,'PATCH')
+ await v.call('items/'+created[0],{available:true},409,'PATCH')
+ await a.call('review/'+created[3],{status:'rejected'},200,'PATCH')
+ assert.equal((await c.call('menu?category=Classic%20Pizzas&sort=price_desc')).length,2)
+ const other=await actor('vendor')
+ await other.call('items/'+created[0],{},404,'DELETE')
+ const first=(await c.call('orders'))[0]
+ await other.call('orders/'+first._id,{status:'accepted'},404,'PATCH')
+ await users.updateOne({_id:new ObjectId(other.me._id)},{$set:{isBlocked:true}})
+ await other.call('me',null,403)
+ // No network request is made during signature rejection
+ process.env.STRIPE_SECRET_KEY='sk_test_'+randomBytes(20).toString('hex')
+
+ process.env.STRIPE_WEBHOOK_SECRET=randomBytes(32).toString('hex')
+ await c.call('stripe/webhook',{},400)
  // more
 }
 run().then(()=>console.log('PASS')).catch(e=>{console.error(e.message.startsWith('auth/')||e.message.includes(' expected ')?e.message:e.name+" "+e.code+" "+e.codeName);process.exitCode=1}).finally(async()=>{
