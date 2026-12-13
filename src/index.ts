@@ -1,3 +1,4 @@
+import {reports} from './routes/reports'
 import {orderRoutes} from './routes/orders'
 import {catalog,management} from './routes/menu'
 import {reconcile} from './services/quota'
@@ -37,6 +38,7 @@ app.use('/api',async(_,__,next)=>{await reconcile();next()},catalog)
 app.use('/api',authenticateUser,account)
 app.use('/api',management)
 app.use('/api',orderRoutes)
+app.use('/api',reports)
 // private
 app.use((_req,res)=>{res.status(404).json({error:'Route not found'})})
 app.use(errorHandler)
