@@ -45,11 +45,14 @@ MongoMemoryReplSet.create({
               method,
               headers: {
                 origin: process.env.CLIENT_ORIGIN,
-                "content-type": "application/json",
+                ...(body instanceof FormData
+                  ? {}
+                  : { "content-type": "application/json" }),
                 cookie,
                 ...headers,
               },
-              body: body && JSON.stringify(body),
+              body:
+                body instanceof FormData ? body : body && JSON.stringify(body),
             },
           );
           const data = await r.json().catch(() => ({}));
@@ -100,6 +103,40 @@ MongoMemoryReplSet.create({
         a = await actor("admin");
       const { ObjectId } = require("mongodb");
       const created = [];
+      const form = new FormData();
+      for (const [key, value] of Object.entries({
+        itemName: "Sample pizza",
+        category: "Classic Pizzas",
+        price: "120",
+        description: "Tomato and basil",
+        location: "Dhaka",
+      }))
+        form.set(key, value);
+      await v.call("items", form, 422);
+      form.set(
+        "images",
+        new Blob(["invalid"], { type: "image/png" }),
+        "bad.png",
+      );
+      await v.call("items", form, 422);
+      if (process.env.UPLOAD_TEST_FILE) {
+        const bytes = require("node:fs").readFileSync(
+          process.env.UPLOAD_TEST_FILE,
+        );
+        form.set(
+          "images",
+          new Blob([bytes], { type: "image/png" }),
+          "sample.png",
+        );
+        const { insertedId } = await v.call("items", form, 201);
+        assert.equal((await v.call("items"))[0].status, "pending");
+        assert.equal((await c.call("menu")).length, 0);
+        await v.call("items/" + insertedId, { available: true }, 409, "PATCH");
+        form.delete("images");
+        await v.call("items/" + insertedId, form, 200, "PUT");
+        await v.call("items/" + insertedId, {}, 200, "DELETE");
+        console.log("Authenticated ImgBB submission passed");
+      }
       for (let i = 0; i < 4; i++) {
         const item = await items.insertOne({
           vendorId: new ObjectId(v.me._id),
