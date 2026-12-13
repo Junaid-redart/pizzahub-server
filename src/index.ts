@@ -1,3 +1,4 @@
+import {orderRoutes} from './routes/orders'
 import {catalog,management} from './routes/menu'
 import {reconcile} from './services/quota'
 import express from 'express'
@@ -35,6 +36,7 @@ app.all('/api/auth/*path',async(req,res)=>{
 app.use('/api',async(_,__,next)=>{await reconcile();next()},catalog)
 app.use('/api',authenticateUser,account)
 app.use('/api',management)
+app.use('/api',orderRoutes)
 // private
 app.use((_req,res)=>{res.status(404).json({error:'Route not found'})})
 app.use(errorHandler)
