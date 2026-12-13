@@ -21,7 +21,8 @@ module.exports = async function testBilling(vendor) {
     amount_paid: 0,
   };
   const line = {
-    price: { id: billing.price },
+    price: { id: billing.price, currency: "usd", unit_amount: 1000 },
+    quantity: 1,
     current_period_end: invoice.created + 3600,
   };
   const subscription = {
@@ -68,6 +69,13 @@ module.exports = async function testBilling(vendor) {
     await send("invoice.paid", eventInvoice);
     assert.equal((await vendor.call("me")).subscriptionPlan, "free");
     session.status = "complete";
+    for (const change of [{ currency: "eur" }, { amount_paid: 1 }, { amount_due: 1, amount_paid: 1 }]) {
+      const saved = { ...invoice };
+      Object.assign(invoice, change);
+      await send("invoice.paid", eventInvoice);
+      assert.equal((await vendor.call("me")).subscriptionPlan, "free");
+      Object.assign(invoice, saved);
+    }
     await send("invoice.paid", eventInvoice);
     await send("invoice.paid", eventInvoice);
     assert.equal(await payments.countDocuments(), 1);

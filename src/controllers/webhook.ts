@@ -57,7 +57,7 @@ export const webhook: RequestHandler = async (req, res) => {
       if (
         session.subscription === sub.id &&
         session.client_reference_id === key &&
-        line.price.id === price
+        line?.price.id === price
       ) {
         const latest = sub.latest_invoice;
         if (latest && typeof latest !== "string") {
@@ -65,10 +65,19 @@ export const webhook: RequestHandler = async (req, res) => {
             invoiceId && invoiceId !== latest.id
               ? await service.invoices.retrieve(invoiceId)
               : latest;
-          if (
-            invoice.status === "paid" ||
-            event.type === "invoice.payment_failed"
-          ) {
+          // Checkout sells exactly one recurring unit without discounts or add-ons.
+          const matchesPlan = (bill: Stripe.Invoice) =>
+            sub.items.data.length === 1 &&
+            line.quantity === 1 &&
+            bill.currency === line.price.currency &&
+            bill.amount_due === line.price.unit_amount &&
+            bill.amount_due > 0;
+          const fullyPaid = (bill: Stripe.Invoice) =>
+            matchesPlan(bill) && bill.status === "paid" &&
+            bill.amount_paid === bill.amount_due;
+          if (fullyPaid(invoice) ||
+              (matchesPlan(invoice) && invoice.status !== "paid" &&
+               event.type === "invoice.payment_failed")) {
             await payments.updateOne(
               { invoice: invoice.id },
               {
@@ -93,8 +102,7 @@ export const webhook: RequestHandler = async (req, res) => {
           if (
             session.status === "complete" &&
             sub.status === "active" &&
-            latest.status === "paid" &&
-            latest.amount_paid > 0 &&
+            fullyPaid(latest) &&
             line.current_period_end * 1000 > Date.now()
           ) {
             await users.updateOne(filter, {
