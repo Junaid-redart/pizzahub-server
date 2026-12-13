@@ -34,7 +34,18 @@ export const auth = betterAuth({
   },
   emailAndPassword: { enabled: true, minPasswordLength: 6 },
   socialProviders:
-    clientId && clientSecret ? { google: { clientId, clientSecret } } : {},
+    clientId && clientSecret
+      ? {
+          google: {
+            clientId,
+            clientSecret,
+            // Both localhost ports share the session cookie. Production uses the proxy.
+            redirectURI: env.origin === "http://localhost:3000"
+              ? `http://localhost:${env.port}/api/auth/callback/google`
+              : undefined,
+          },
+        }
+      : {},
   plugins: [
     jwt({
       jwt: {
