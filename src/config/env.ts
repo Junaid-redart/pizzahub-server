@@ -9,4 +9,8 @@ if (!/^https?:\/\/[^/?#@\s]+$/.test(origin) || !URL.canParse(origin)) {
   throw new Error("Invalid CLIENT_ORIGIN");
 }
 
+if (process.env.NODE_ENV === "production" && !origin.startsWith("https://"))
+  throw Error("HTTPS client origin required");
+if (!/^mongodb(\+srv)?:\/\//.test(process.env.MONGODB_URI?.trim() || ""))
+  throw Error("Set a valid MONGODB_URI");
 export const env = { port, origin, uri: process.env.MONGODB_URI?.trim() };
