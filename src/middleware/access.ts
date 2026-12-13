@@ -1,9 +1,9 @@
 import {RequestHandler} from 'express'
 import {fromNodeHeaders} from 'better-auth/node'
-import {jwtVerify,createLocalJWKSet} from 'jose'
+import {verify} from '../utils/verify'
 import {ObjectId} from 'mongodb'
 import {auth} from '../config/auth'
-import {env} from '../config/env'
+
 import {users,User} from '../services/database'
 declare global { namespace Express { interface Locals {user:User} } }
 export const authenticateUser:RequestHandler=async(req,res,next)=>{
@@ -12,8 +12,7 @@ export const authenticateUser:RequestHandler=async(req,res,next)=>{
  const session=await auth.api.getSession({headers})
  if(!session) throw Error()
  const token=req.headers.authorization?.replace(/^Bearer /,'')??(await auth.api.getToken({headers})).token
- const {payload}=await jwtVerify(token,createLocalJWKSet(await auth.api.getJwks()),{
- issuer:env.origin,audience:env.origin,algorithms:['EdDSA'],requiredClaims:['exp','sub']})
+ const {payload}=await verify(token,await auth.api.getJwks())
  if(payload.sub!==session.user.id||payload.sid!==session.session.id) throw Error()
  const user=await users.findOne({_id:new ObjectId(payload.sub)})
  if(!user) throw Error()

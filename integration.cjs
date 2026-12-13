@@ -89,7 +89,23 @@ async function run(){
 
  process.env.STRIPE_WEBHOOK_SECRET=randomBytes(32).toString('hex')
  await c.call('stripe/webhook',{},400)
- // more
+ const {SignJWT,generateKeyPair,exportJWK}=require('jose')
+ const {verify}=require('./dist/utils/verify')
+ const pair=await generateKeyPair('EdDSA')
+ const keys={keys:[await exportJWK(pair.publicKey)]}
+ const expired=await new SignJWT({sid:'test'}).setProtectedHeader({alg:'EdDSA'}).setAudience(process.env.CLIENT_ORIGIN).setIssuer(process.env.CLIENT_ORIGIN).setSubject('test').setExpirationTime(1).sign(pair.privateKey)
+ await assert.rejects(verify(expired,keys),{code:'ERR_JWT_EXPIRED'})
+ const active=await items.findOne({status:'approved'})
+ const payload={...body,itemId:active._id.toString(),deliveryDate:'2099-02-01'}
+ const sends=await Promise.allSettled([c.call('orders',payload,201),c.call('orders',payload,201)])
+ assert.equal(sends.filter(r=>r.status==='fulfilled').length,1)
+ assert.ok(sends.some(r=>r.reason?.message.includes('409')))
+ await users.updateOne({_id:new ObjectId(v.me._id)},{$set:{subscriptionPlan:'premium',subscriptionExpiresAt:new Date(Date.now()+60000)}})
+ for(const key of created)await a.call('review/'+key,{status:'approved'},200,'PATCH')
+ assert.equal((await v.call('stats')).Active,4)
+ await users.updateOne({_id:new ObjectId(v.me._id)},{$set:{subscriptionExpiresAt:new Date(1)}})
+ assert.equal((await v.call('stats')).Active,3)
+ console.log('Expiry, concurrency and downgrade verified')
 }
 run().then(()=>console.log('PASS')).catch(e=>{console.error(e.message.startsWith('auth/')||e.message.includes(' expected ')?e.message:e.name+" "+e.code+" "+e.codeName);process.exitCode=1}).finally(async()=>{
  server.close()
