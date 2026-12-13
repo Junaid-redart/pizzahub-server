@@ -1,3 +1,5 @@
+import {billing} from './routes/billing'
+import {webhook} from './controllers/webhook'
 import {reports} from './routes/reports'
 import {orderRoutes} from './routes/orders'
 import {catalog,management} from './routes/menu'
@@ -18,7 +20,7 @@ import {indexes} from './services/database'
 
 export const app=express()
 app.use(helmet(),cors({origin:[env.origin],credentials:true}))
-// webhook
+app.post('/api/stripe/webhook',express.raw({type:'application/json',limit:'1mb'}),webhook)
 app.use((req,res,next)=>{
  res.set('Cache-Control','no-store')
  if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==env.origin) fail(403,'Untrusted origin')
@@ -39,7 +41,7 @@ app.use('/api',authenticateUser,account)
 app.use('/api',management)
 app.use('/api',orderRoutes)
 app.use('/api',reports)
-// private
+app.use('/api',billing)
 app.use((_req,res)=>{res.status(404).json({error:'Route not found'})})
 app.use(errorHandler)
 if(require.main===module) indexes().then(()=>app.listen(env.port,()=>console.log('API ready',env.port))).catch(()=>{console.error('Database startup failed. Check connectivity and indexes.');process.exit(1)})
