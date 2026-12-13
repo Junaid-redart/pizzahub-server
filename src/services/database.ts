@@ -14,7 +14,7 @@ export async function databaseStatus(){
  try{await db.command({ping:1});return 'connected'}catch{return 'unavailable'}
 }
 export async function indexes(){
- await users.createIndex({email:1},{unique:true})
+ await users.createIndex({email:1},{unique:true,name:"users_email_uidx"})
  await items.createIndex({vendorId:1,status:1})
  await items.createIndex({status:1,category:1,price:1})
  await orders.createIndex({vendorId:1,status:1})

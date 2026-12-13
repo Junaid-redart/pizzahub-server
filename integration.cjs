@@ -1,5 +1,5 @@
 const {MongoMemoryReplSet}=require('mongodb-memory-server-core')
-MongoMemoryReplSet.create({replSet:{count:1},instanceOpts:[{ip:'127.0.0.1'}]}).then(local=>{
+MongoMemoryReplSet.create({replSet:{count:1},instanceOpts:[{ip:'127.0.0.1',launchTimeout:60000}]}).then(local=>{
 process.env.MONGODB_URI=local.getUri()
 process.env.BETTER_AUTH_SECRET=require('node:crypto').randomBytes(48).toString('hex')
 const assert=require('node:assert/strict')
@@ -10,6 +10,7 @@ const {db,client,indexes,users,items}=require('./dist/services/database')
 const {randomBytes}=require('node:crypto')
 const server=app.listen(0,'127.0.0.1')
 async function run(){
+ assert.equal(client.options.hosts[0].host,'127.0.0.1')
  await indexes()
  const password=randomBytes(20).toString('hex')+'Aa'
  async function actor(role){
@@ -42,9 +43,29 @@ async function run(){
  return {call,me}
  }
  const v=await actor('vendor'),c=await actor('customer'),a=await actor('admin')
+ const {ObjectId}=require('mongodb')
+ const created=[]
+ for(let i=0;i<4;i++){
+ const item=await items.insertOne({vendorId:new ObjectId(v.me._id),itemName:'Roma '+i,price:10-i,category:'Classic Pizzas',location:'Dhaka',images:['demo'],status:'pending',available:false,createdAt:new Date()})
+ created.push(item.insertedId.toString())
+ }
+ for(const [i,key] of created.entries())await a.call('review/'+key,{status:'approved'},i===3?409:200,'PATCH')
+ assert.equal((await c.call('menu?q=roma&location=dhaka&sort=price_asc'))[0].price,8)
+ await c.call('items',null,403)
+ await c.call('menu/invalid',null,422)
+ const body={itemId:created[0],deliveryDate:'2099-01-01',deliveryAddress:'Test address',message:''}
+ await v.call('orders',body,403)
+ for(const status of ['cancelled','rejected','accepted']){
+ const {insertedId}=await c.call('orders',body,201)
+ await c.call('orders',body,409)
+ const path='orders/'+insertedId
+ await (status==='cancelled'?c:v).call(path,{status},200,'PATCH')
+ await c.call(path,{status:'cancelled'},409,'PATCH')
+ assert.equal((await c.call(path)).history.length,2)
+ }
  // more
 }
-run().then(()=>console.log('PASS')).catch(e=>{console.error(e.message.startsWith('auth/')||e.message.includes(' expected ')?e.message:e.name);process.exitCode=1}).finally(async()=>{
+run().then(()=>console.log('PASS')).catch(e=>{console.error(e.message.startsWith('auth/')||e.message.includes(' expected ')?e.message:e.name+" "+e.code+" "+e.codeName);process.exitCode=1}).finally(async()=>{
  server.close()
  await client.close();await local.stop()
 })
