@@ -1,0 +1,112 @@
+[
+  {
+    "category": 0,
+    "itemName": "Basil Margherita",
+    "price": 495,
+    "description": "Blistered crust, crushed tomato, soft mozzarella and fresh basil.",
+    "photos": [
+      "1574071318508-1cdbab80d002",
+      "1604068549290-dea0e4a305ca"
+    ]
+  },
+  {
+    "category": 2,
+    "itemName": "Double Pepperoni",
+    "price": 695,
+    "description": "A double layer of pepperoni and mozzarella over a bright tomato sauce.",
+    "photos": [
+      "1534308983496-4fabb1a015ee"
+    ]
+  },
+  {
+    "category": 4,
+    "itemName": "Parmesan Fries",
+    "price": 225,
+    "description": "Crisp hand-cut potatoes tossed with grated parmesan and chopped herbs.",
+    "photos": [
+      "1573080496219-bb080dd4f877"
+    ]
+  },
+  {
+    "category": 1,
+    "itemName": "Garden Ricotta",
+    "price": 625,
+    "description": "Creamy ricotta, baby spinach and a drizzle of garlic oil.",
+    "photos": [
+      "1593560708920-61dd98c46a4e",
+      "1579751626657-72bc17010498"
+    ]
+  },
+  {
+    "category": 3,
+    "itemName": "Smoky Chicken Verde",
+    "price": 795,
+    "description": "Roasted chicken, smoked cheese and a fresh green herb finish.",
+    "photos": [
+      "1565299624946-b28f40a0ae38"
+    ]
+  },
+  {
+    "category": 5,
+    "itemName": "Midnight Sundae",
+    "price": 285,
+    "description": "Layers of chocolate crumble, vanilla ice cream and warm fudge.",
+    "photos": [
+      "1563805042-7684c019e1cb"
+    ]
+  },
+  {
+    "category": 0,
+    "itemName": "Three Cheese Melt",
+    "price": 545,
+    "description": "Mozzarella, cheddar and parmesan on a crisp golden base.",
+    "photos": [
+      "1548369937-47519962c11a"
+    ]
+  },
+  {
+    "category": 2,
+    "itemName": "Firehouse Pepperoni",
+    "price": 745,
+    "description": "Crisp pepperoni cups with chilli flakes and a touch of honey.",
+    "photos": [
+      "1628840042765-356cda07504e"
+    ]
+  },
+  {
+    "category": 4,
+    "itemName": "Avocado Quinoa Salad",
+    "price": 345,
+    "description": "Sliced avocado with leafy greens, quinoa and a citrus dressing.",
+    "photos": [
+      "1511690743698-d9d85f2fbf38"
+    ]
+  },
+  {
+    "category": 1,
+    "itemName": "Black Olive Bianca",
+    "price": 595,
+    "description": "Black olives, roasted garlic and mozzarella on a creamy white base.",
+    "photos": [
+      "1571066811602-716837d681de"
+    ]
+  },
+  {
+    "category": 3,
+    "itemName": "Mediterranean Supreme",
+    "price": 825,
+    "description": "Sweet peppers, sliced olives, mushrooms and sausage on a hand-stretched crust.",
+    "photos": [
+      "1604382355076-af4b0eb60143"
+    ]
+  },
+  {
+    "category": 5,
+    "itemName": "Confetti Doughnuts",
+    "price": 245,
+    "description": "Chocolate glazed doughnuts finished with colourful sugar sprinkles.",
+    "photos": [
+      "1551024601-bec78aea704b"
+    ]
+  }
+]
