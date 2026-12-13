@@ -19,6 +19,9 @@ export const webhook: RequestHandler = async (req, res) => {
   } catch {
     fail(400, "Invalid signature");
   }
+  if (process.env.NODE_ENV !== "production" && !event.livemode) {
+    console.info("Verified Stripe sandbox event", event.type);
+  }
   let subId = "",
     invoiceId = "";
   switch (event.type) {
@@ -28,9 +31,14 @@ export const webhook: RequestHandler = async (req, res) => {
     case "invoice.paid":
     case "invoice.payment_failed":
       invoiceId = event.data.object.id;
-      subId = String(
-        event.data.object.parent?.subscription_details?.subscription || "",
-      );
+      // Stripe CLI may forward invoice snapshots from an older account API version.
+      const invoice = event.data.object;
+      const reference =
+        invoice.parent?.subscription_details?.subscription ??
+        ("subscription" in invoice ? invoice.subscription : undefined);
+      if (typeof reference === "string") subId = reference;
+      else if (reference && typeof reference === "object" && "id" in reference)
+        subId = String(reference.id);
       break;
     case "customer.subscription.deleted":
     case "customer.subscription.updated":
@@ -83,6 +91,7 @@ export const webhook: RequestHandler = async (req, res) => {
           }
           const filter = { _id: u._id, checkout: u.checkout };
           if (
+            session.status === "complete" &&
             sub.status === "active" &&
             latest.status === "paid" &&
             latest.amount_paid > 0 &&

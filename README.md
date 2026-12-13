@@ -58,3 +58,9 @@ Subscribe to checkout.session.completed, invoice.paid, invoice.payment_failed, c
 ## Release checklist
 
 After explicit permission, configure HTTPS, the public client origin, proxy target, MongoDB network access, Google callback, upload limits and Stripe webhook. Ensure the hosting proxy forwards cookies and Origin, respects request sizes and does not cache private responses. Verify every deep link and refresh with each role, logout and forbidden URLs, landing and 404, both themes and mobile layouts. Check CORS and timeout logs, live uploads, admin access, Checkout and webhook retries. Add verified live and repository links. Submit those links, working admin email/password privately, and test instructions. Do not publish credentials.
+
+## Optional sandbox verification
+
+With the Stripe CLI already forwarding snapshot events to localhost:5000/api/stripe/webhook, set STRIPE_SANDBOX_TEST=1 for one npm test run only. Requires the sandbox secret, signing secret and active $10 USD monthly price in the server environment. The disposable database gets a temporary vendor. This test creates a real sandbox Checkout session, verifies reuse and the unpaid Free status, then expires it. Watch the local API for the verified checkout.session.expired event. Clear the flag to run the default offline billing fixtures. Those fixtures do not demonstrate a paid hosted checkout.
+
+To finish interactive verification, sign in as a separate development vendor, complete hosted test Checkout, check the signed events and confirm both Premium and a single paid invoice in the admin dashboard. Do not use a live card.

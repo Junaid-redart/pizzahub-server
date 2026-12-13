@@ -11,7 +11,8 @@ MongoMemoryReplSet.create({
     const assert = require("node:assert/strict");
     process.env.NODE_ENV = "test";
     process.env.CLIENT_ORIGIN = "http://localhost:3000";
-    process.env.STRIPE_PRICE_ID = randomBytesForTest();
+    const sandbox = process.env.STRIPE_SANDBOX_TEST === "1";
+    if (!sandbox) process.env.STRIPE_PRICE_ID = randomBytesForTest();
     function randomBytesForTest() {
       return require("node:crypto").randomBytes(8).toString("hex");
     }
@@ -224,13 +225,17 @@ MongoMemoryReplSet.create({
         { $set: { isBlocked: true } },
       );
       await other.call("me", null, 403);
-      // No network request is made during signature rejection
-      process.env.STRIPE_SECRET_KEY =
-        "sk_test_" + randomBytes(20).toString("hex");
+      if (sandbox) {
+        await c.call("stripe/webhook", {}, 400);
+        await require("./sandbox.test.cjs")(v);
+      } else {
+        process.env.STRIPE_SECRET_KEY =
+          "sk_test_" + randomBytes(20).toString("hex");
 
-      process.env.STRIPE_WEBHOOK_SECRET = randomBytes(32).toString("hex");
-      await c.call("stripe/webhook", {}, 400);
-      await require("./billing.test.cjs")(v);
+        process.env.STRIPE_WEBHOOK_SECRET = randomBytes(32).toString("hex");
+        await c.call("stripe/webhook", {}, 400);
+        await require("./billing.test.cjs")(v);
+      }
       const { SignJWT, generateKeyPair, exportJWK } = require("jose");
       const { verify } = require("./dist/utils/verify");
       const pair = await generateKeyPair("EdDSA");

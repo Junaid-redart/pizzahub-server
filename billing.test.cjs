@@ -17,7 +17,7 @@ module.exports = async function testBilling(vendor) {
     created: Math.floor(Date.now() / 1000),
     status: "open",
     currency: "usd",
-    amount_due: 500,
+    amount_due: 1000,
     amount_paid: 0,
   };
   const line = {
@@ -61,17 +61,23 @@ module.exports = async function testBilling(vendor) {
     };
     await send("invoice.payment_failed", eventInvoice);
     assert.equal((await vendor.call("me")).subscriptionPlan, "free");
-    session.status = "complete";
+    session.status = "open";
     subscription.status = "active";
     invoice.status = "paid";
-    invoice.amount_paid = 500;
+    invoice.amount_paid = 1000;
+    await send("invoice.paid", eventInvoice);
+    assert.equal((await vendor.call("me")).subscriptionPlan, "free");
+    session.status = "complete";
     await send("invoice.paid", eventInvoice);
     await send("invoice.paid", eventInvoice);
     assert.equal(await payments.countDocuments(), 1);
     assert.equal((await vendor.call("me")).subscriptionPlan, "premium");
     invoice.id = "renewal";
     line.current_period_end += 3600;
-    await send("invoice.paid", { ...eventInvoice, id: invoice.id });
+    await send("invoice.paid", {
+      id: invoice.id,
+      subscription: subscription.id,
+    });
     assert.equal(await payments.countDocuments(), 2);
     subscription.status = "canceled";
     await send("customer.subscription.deleted", { id: subscription.id });
