@@ -1,3 +1,5 @@
+import {catalog,management} from './routes/menu'
+import {reconcile} from './services/quota'
 import express from 'express'
 import helmet from 'helmet'
 import cors from 'cors'
@@ -30,8 +32,9 @@ app.all('/api/auth/*path',async(req,res)=>{
  }else if(!['sign-in/email','sign-in/social','callback/google','sign-out','get-session','token','jwks'].includes(path)) fail(403,'Unsupported operation')
  await toNodeHandler(auth)(req,res)
 })
-// public
+app.use('/api',async(_,__,next)=>{await reconcile();next()},catalog)
 app.use('/api',authenticateUser,account)
+app.use('/api',management)
 // private
 app.use((_req,res)=>{res.status(404).json({error:'Route not found'})})
 app.use(errorHandler)
