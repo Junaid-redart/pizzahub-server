@@ -2,6 +2,8 @@
 
 Express 5, TypeScript, native mongodb, Better Auth and its MongoDB adapter, jose, Zod, cors, helmet, express-rate-limit, dotenv, multer and Stripe. Nodemon runs tsx. See package.json for the complete manifest.
 
+Key npm packages: `express`, `mongodb`, `better-auth`, `@better-auth/mongo-adapter`, `jose`, `zod`, `cors`, `helmet`, `express-rate-limit`, `dotenv`, `multer` and `stripe`. Development and verification packages: `typescript`, `tsx`, `nodemon`, `mongodb-memory-server-core`, `prettier`, `@types/node`, `@types/express`, `@types/cors` and `@types/multer`.
+
 Run npm run typecheck and npm test. Tests compile and start a disposable local MongoDB replica set via mongodb-memory-server-core. First run downloads MongoDB. Stripe lifecycle tests use offline fixtures with locally signed payloads. Set UPLOAD_TEST_FILE only when deliberately uploading a permitted PNG to the configured ImgBB account. Run npm audit separately.
 
 ## API inventory
