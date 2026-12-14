@@ -29,7 +29,12 @@ Better Auth owns users and internal auth data. Business references use ObjectId.
 
 PizzaHub lets customers discover approved local dishes, order for a delivery date and follow decisions. Restaurants publish menus, respond to orders and upgrade to Premium. Administrators moderate dishes and inspect users and invoices. Customer orders have no online payment.
 
-Live site, client GitHub and server GitHub links are pending publication. Never upload private environment files or examiner credentials.
+Live site: pending deployment.
+
+- Client repository: https://github.com/Junaid-redart/pizzahub-client
+- Server repository: https://github.com/Junaid-redart/pizzahub-server
+
+Never upload private environment files or examiner credentials.
 
 ## Local setup
 
